@@ -1,0 +1,6 @@
+{
+  "name": "HavenGrid — Disaster Relief & Emergency Shelter Coordination Hub",
+  "description": "Connects displaced residents, volunteers, and municipal responders with live ACID-safe shelter capacity, SOS triage dispatch, supply inventory, offline survival guides, and Google Cloud IaC blueprints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

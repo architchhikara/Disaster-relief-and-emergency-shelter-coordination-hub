@@ -1,0 +1,409 @@
+<div class="min-h-screen bg-[#f8fafd] text-[#1f1f1f] lg:flex">
+  <!-- Mobile Sidebar Backdrop -->
+  @if (mobileNavOpen()) {
+    <button
+      type="button"
+      aria-label="Close navigation drawer"
+      class="fixed inset-0 z-30 bg-black/35 lg:hidden"
+      (click)="mobileNavOpen.set(false)"
+    ></button>
+  }
+
+  <!-- Material 3 Navigation Drawer (264px) -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-66 flex-col border-r border-[#dadce0] bg-[#f8fafd] transition-transform duration-150 lg:static lg:translate-x-0"
+    [class.translate-x-0]="mobileNavOpen()"
+    [class.-translate-x-full]="!mobileNavOpen()"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-[#dadce0] bg-white px-5">
+      <a
+        href="javascript:void(0)"
+        (click)="selectTab('operations')"
+        class="text-base font-bold tracking-tight text-[#1f1f1f] whitespace-nowrap shrink-0"
+      >
+        HavenGrid
+      </a>
+      <button
+        type="button"
+        (click)="mobileNavOpen.set(false)"
+        class="rounded-full p-2 text-[#444746] hover:bg-[#eef3f8] lg:hidden"
+        aria-label="Close navigation"
+      >
+        <mat-icon class="!text-[20px] !h-5 !w-5">close</mat-icon>
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 px-3 py-4" aria-label="Workspace sections">
+      @for (item of navItems; track item.id) {
+        <button
+          type="button"
+          (click)="selectTab(item.id)"
+          class="flex w-full items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150"
+          [class]="
+            activeTab() === item.id
+              ? 'bg-[#d3e3fd] text-[#041e49]'
+              : 'text-[#444746] hover:bg-[#eef3f8] hover:text-[#1f1f1f]'
+          "
+        >
+          <span class="inline-flex items-center gap-3">
+            <mat-icon
+              class="!text-[18px] !h-[18px] !w-[18px]"
+              [class]="activeTab() === item.id ? 'text-[#041e49]' : 'text-[#5f6368]'"
+            >
+              {{ item.icon }}
+            </mat-icon>
+            <span>{{ item.label }}</span>
+          </span>
+
+          @if (item.id === 'sos' && hub.pendingSosCount() > 0) {
+            <span class="font-mono text-xs font-semibold text-[#c5221f] tabular-nums">
+              {{ hub.pendingSosCount() }}
+            </span>
+          }
+        </button>
+      }
+    </nav>
+
+    <!-- UNICEF / G20 DRR Framework & Offline Controls -->
+    <div class="space-y-3 border-t border-[#dadce0] bg-white px-4 py-4 text-xs">
+      <div>
+        <div class="font-medium text-[#1f1f1f]">Child-Centered DRR Standard</div>
+        <a
+          [href]="unicefGuideUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#1a73e8] hover:underline"
+        >
+          <span>UNICEF / G20 GTRRD Guide (PDF)</span>
+          <mat-icon class="!text-[13px] !h-3.5 !w-3.5">open_in_new</mat-icon>
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-[#eef3f8] pt-3 text-[#444746]">
+        <span class="font-medium text-[#1f1f1f]">Network Profile</span>
+        <button
+          type="button"
+          (click)="hub.toggleLowBandwidth()"
+          class="font-medium text-[#1a73e8] hover:underline whitespace-nowrap shrink-0"
+        >
+          {{ hub.lowBandwidthMode() ? '2G Compact' : 'Standard' }}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        (click)="hub.saveOfflinePack()"
+        class="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#dadce0] bg-[#f8fafd] px-3 py-2 text-xs font-medium text-[#1f1f1f] whitespace-nowrap shrink-0 transition-colors hover:bg-[#eef3f8]"
+      >
+        <mat-icon class="!text-[15px] !h-4 !w-4 text-[#1a73e8]">offline_pin</mat-icon>
+        <span>Save Offline Cache</span>
+      </button>
+
+      @if (hub.offlineCachedAt()) {
+        <p class="text-[11px] text-[#5f6368] tabular-nums">
+          Cached locally ({{ hub.offlinePayloadKb() }} KB)
+        </p>
+      }
+    </div>
+  </aside>
+
+  <!-- Main Workspace Viewport -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Google Material 3 Top App Bar: Breadcrumb Left — Single Primary Action Right -->
+    <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-6 border-b border-[#dadce0] bg-white px-4 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <button
+          type="button"
+          (click)="mobileNavOpen.set(true)"
+          class="rounded-full p-2 text-[#444746] hover:bg-[#eef3f8] lg:hidden"
+          aria-label="Open navigation menu"
+        >
+          <mat-icon class="!text-[20px] !h-5 !w-5">menu</mat-icon>
+        </button>
+
+        <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-sm">
+          <span class="hidden text-[#5f6368] sm:inline whitespace-nowrap shrink-0">
+            Disaster Relief Hub
+          </span>
+          <span class="hidden text-[#dadce0] sm:inline" aria-hidden="true">/</span>
+          <h1 class="truncate font-semibold text-[#1f1f1f]">
+            {{ activeTabLabel() }}
+          </h1>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <button
+          type="button"
+          (click)="openSosDialog()"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#c5221f] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#a50e0e]"
+        >
+          <mat-icon class="!text-[16px] !h-4 !w-4">add_alert</mat-icon>
+          <span>Report SOS</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6">
+      @if (hub.errorMessage(); as err) {
+        <div
+          role="alert"
+          class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#f2b8b5] bg-[#fce8e6] px-4 py-3 text-xs text-[#601410]"
+        >
+          <div class="flex items-center gap-2">
+            <mat-icon class="!text-[18px] !h-[18px] !w-[18px] text-[#c5221f]">error_outline</mat-icon>
+            <span>{{ err }}</span>
+          </div>
+          <button
+            type="button"
+            (click)="hub.clearError()"
+            class="font-semibold text-[#c5221f] hover:underline whitespace-nowrap shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      }
+
+      @if (hub.toastMessage(); as toast) {
+        <div
+          role="status"
+          class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#a8dab5] bg-[#e6f4ea] px-4 py-3 text-xs text-[#0d652d]"
+        >
+          <div class="flex items-center gap-2">
+            <mat-icon class="!text-[18px] !h-[18px] !w-[18px] text-[#137333]">check_circle</mat-icon>
+            <span>{{ toast }}</span>
+          </div>
+        </div>
+      }
+
+      @if (hub.loading() && hub.shelters().length === 0) {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+            <div class="h-24 animate-pulse rounded-2xl border border-[#dadce0] bg-white"></div>
+          }
+        </div>
+      } @else {
+        @switch (activeTab()) {
+          @case ('operations') {
+            <app-operations-view (navigateToSos)="selectTab('sos')" />
+          }
+          @case ('sos') {
+            <app-sos-triage-view (openSosModal)="openSosDialog()" />
+          }
+          @case ('supplies') {
+            <app-supplies-helplines-view />
+          }
+          @case ('guides') {
+            <app-guides-view />
+          }
+        }
+      }
+    </main>
+  </div>
+</div>
+
+<!-- Global Report SOS / Field Webhook Ingestion Modal (Material 3 Dialog) -->
+@if (sosModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sos-dialog-title"
+  >
+    <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#dadce0] bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-[#dadce0] px-6 py-4">
+        <div>
+          <h2 id="sos-dialog-title" class="text-base font-semibold text-[#1f1f1f]">
+            Ingest SOS Triage Ticket / SMS Webhook
+          </h2>
+          <p class="text-xs text-[#444746]">
+            Includes UNICEF / G20 DRR child protection &amp; accessibility intake flags
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="closeSosDialog()"
+          class="rounded-full p-1.5 text-[#444746] hover:bg-[#eef3f8]"
+          aria-label="Close modal"
+        >
+          <mat-icon class="!text-[20px] !h-5 !w-5">close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="sosForm" (ngSubmit)="submitSos()" class="space-y-4 px-6 py-5">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="sosCaller" class="block text-xs font-medium text-[#1f1f1f]">Caller / Field Unit</label>
+            <input
+              id="sosCaller"
+              type="text"
+              formControlName="callerName"
+              placeholder="e.g., Sofia Chen or School Liaison"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 text-xs text-[#1f1f1f] focus:border-[#1a73e8]"
+            />
+          </div>
+          <div>
+            <label for="sosPhone" class="block text-xs font-medium text-[#1f1f1f]">Contact Phone</label>
+            <input
+              id="sosPhone"
+              type="text"
+              formControlName="contactPhone"
+              placeholder="+1 (555) 892-5100"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 font-mono text-xs text-[#1f1f1f] focus:border-[#1a73e8]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label for="sosHazard" class="block text-xs font-medium text-[#1f1f1f]">Hazard</label>
+            <select
+              id="sosHazard"
+              formControlName="hazardType"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#1f1f1f] focus:border-[#1a73e8]"
+            >
+              <option value="FLOOD">Flood</option>
+              <option value="LANDSLIDE">Landslide</option>
+              <option value="EARTHQUAKE">Earthquake</option>
+              <option value="HEATWAVE">Heatwave</option>
+              <option value="DROUGHT">Drought</option>
+              <option value="MEDICAL">Medical</option>
+            </select>
+          </div>
+          <div>
+            <label for="sosSeverity" class="block text-xs font-medium text-[#1f1f1f]">Severity</label>
+            <select
+              id="sosSeverity"
+              formControlName="severity"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#1f1f1f] focus:border-[#1a73e8]"
+            >
+              <option value="CRITICAL">Critical</option>
+              <option value="URGENT">Urgent</option>
+              <option value="STANDARD">Standard</option>
+            </select>
+          </div>
+          <div>
+            <label for="sosChannel" class="block text-xs font-medium text-[#1f1f1f]">Source Channel</label>
+            <select
+              id="sosChannel"
+              formControlName="sourceChannel"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#1f1f1f] focus:border-[#1a73e8]"
+            >
+              <option value="SMS_WEBHOOK">SMS Webhook</option>
+              <option value="MOBILE_APP">Mobile App</option>
+              <option value="FIELD_RADIO">Field Radio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label for="sosPeople" class="block text-xs font-medium text-[#1f1f1f]">Total People</label>
+            <input
+              id="sosPeople"
+              type="number"
+              min="1"
+              max="100"
+              formControlName="peopleCount"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 font-mono text-xs text-[#1f1f1f] tabular-nums focus:border-[#1a73e8]"
+            />
+          </div>
+          <div>
+            <label for="sosChildren" class="block text-xs font-medium text-[#1f1f1f]">Children / Adolescents</label>
+            <input
+              id="sosChildren"
+              type="number"
+              min="0"
+              max="100"
+              formControlName="childrenCount"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 font-mono text-xs text-[#1f1f1f] tabular-nums focus:border-[#1a73e8]"
+            />
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-[#c5221f]">
+              <input
+                type="checkbox"
+                formControlName="unaccompaniedMinor"
+                class="h-4 w-4 rounded border-[#dadce0] text-[#c5221f]"
+              />
+              <span>Unaccompanied Minor</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="sm:col-span-1">
+            <label for="sosLat" class="block text-xs font-medium text-[#1f1f1f]">Latitude</label>
+            <input
+              id="sosLat"
+              type="number"
+              step="0.0001"
+              formControlName="latitude"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 font-mono text-xs text-[#1f1f1f]"
+            />
+          </div>
+          <div class="sm:col-span-1">
+            <label for="sosLng" class="block text-xs font-medium text-[#1f1f1f]">Longitude</label>
+            <input
+              id="sosLng"
+              type="number"
+              step="0.0001"
+              formControlName="longitude"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 font-mono text-xs text-[#1f1f1f]"
+            />
+          </div>
+          <div class="sm:col-span-1">
+            <label for="sosAccess" class="block text-xs font-medium text-[#1f1f1f]">Accessibility / Care</label>
+            <input
+              id="sosAccess"
+              type="text"
+              formControlName="accessibilityNeeds"
+              placeholder="Ramp, MHPSS, infant kit"
+              class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 text-xs text-[#1f1f1f]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="sosLocation" class="block text-xs font-medium text-[#1f1f1f]">Location Description</label>
+          <input
+            id="sosLocation"
+            type="text"
+            formControlName="locationNote"
+            placeholder="Street intersection, school staging point, or building floor"
+            class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 text-xs text-[#1f1f1f]"
+          />
+        </div>
+
+        <div>
+          <label for="sosNotes" class="block text-xs font-medium text-[#1f1f1f]">Triage &amp; Child Protection Notes</label>
+          <textarea
+            id="sosNotes"
+            rows="3"
+            formControlName="triageNotes"
+            placeholder="Family separation status, disability support, menstrual hygiene, or medical needs..."
+            class="mt-1 w-full rounded-xl border border-[#dadce0] px-3 py-2 text-xs text-[#1f1f1f]"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 border-t border-[#dadce0] pt-4">
+          <button
+            type="button"
+            (click)="closeSosDialog()"
+            class="rounded-full border border-[#dadce0] bg-white px-4 py-2 text-xs font-medium text-[#1f1f1f] whitespace-nowrap shrink-0 hover:bg-[#eef3f8]"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="sosForm.invalid || submittingSos()"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[#c5221f] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#a50e0e] disabled:opacity-50"
+          >
+            <mat-icon class="!text-[16px] !h-4 !w-4">send</mat-icon>
+            <span>Submit SOS Ticket</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

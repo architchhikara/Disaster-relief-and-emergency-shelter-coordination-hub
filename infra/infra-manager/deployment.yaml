@@ -1,0 +1,31 @@
+# Google Cloud Infrastructure Manager Deployment Specification
+# Deploy using:
+#   gcloud infra-manager deployments apply projects/$PROJECT_ID/locations/us-central1/deployments/havengrid-prod \
+#     --service-account="projects/$PROJECT_ID/serviceAccounts/infra-manager-sa@$PROJECT_ID.iam.gserviceaccount.com" \
+#     --local-source="infra/terraform" \
+#     --input-values="project_id=$PROJECT_ID,region=us-central1,environment=prod,min_replicas=2,max_replicas=40"
+
+apiVersion: config.gcp.havengrid.org/v1
+kind: InfraManagerDeployment
+metadata:
+  name: havengrid-prod
+  location: us-central1
+spec:
+  terraformVersionConstraint: ">= 1.6.0"
+  source:
+    localPath: "../terraform"
+  serviceAccount: "infra-manager-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+  inputs:
+    project_id: "${PROJECT_ID}"
+    region: "us-central1"
+    gcs_location: "US"
+    environment: "prod"
+    vm_machine_type: "e2-standard-2"
+    min_replicas: 2
+    max_replicas: 40
+    db_tier: "db-custom-4-15360"
+    deletion_protection: true
+  labels:
+    system: "disaster-relief-hub"
+    tier: "mission-critical"
+    managed-by: "infra-manager"

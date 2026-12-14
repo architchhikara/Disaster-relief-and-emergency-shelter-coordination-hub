@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Google Material Design 3 Tonal Palette Tokens */
+  --color-md-surface: #f8fafd;
+  --color-md-surface-container: #eef3f8;
+  --color-md-surface-card: #ffffff;
+  --color-md-outline: #dadce0;
+  --color-md-on-surface: #1f1f1f;
+  --color-md-on-surface-variant: #444746;
+  --color-md-primary: #1a73e8;
+  --color-md-primary-hover: #1557b0;
+  --color-md-primary-container: #d3e3fd;
+  --color-md-on-primary-container: #041e49;
+  --color-md-safe: #137333;
+  --color-md-warn: #b06000;
+  --color-md-error: #c5221f;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-md-on-surface);
+    background-color: var(--color-md-surface);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
